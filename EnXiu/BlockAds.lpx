@@ -8,7 +8,7 @@
 #!loon_version = 3.3.8(936)
 #!homepage = https://loonlab.103516.xyz/Plugin/
 #!icon = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/ShieldReject.png
-#!date = 2026-05-13 16:00
+#!date = 2026-12-12
 
 # 2026-04-26 09:30:00
 # https://raw.githubusercontent.com/fmz200/wool_scripts/main/QuantumultX/rewrite/rewrite.snippet
@@ -22,7 +22,7 @@
 alibaba_script = switch, true, false, tag = 阿里巴巴
 blued_script = switch, true, false, tag = Blued
 baidumap_script = switch, true, false, tag = 百度地图
-baiduinput_script = switch, true, false, tag = 百度输入法
+# Baidu Input Method now uses static rewrites only; no script toggle.
 boohee_script = switch, true, false, tag = 薄荷健康
 bilibilimanga_script = switch, true, false, tag = 哔哩哔哩漫画
 caixin_script = switch, true, false, tag = 财新
@@ -2406,7 +2406,7 @@ http-response ^https?:\/\/social\.blued\.cn\/users\/.+\/more\/ios\?v=2 script-pa
 http-response ^https?:\/\/newclient\.map\.baidu\.com\/client\/phpui2\/\?qt=ads script-path = https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/baidumap.js, requires-body = true, tag = [广告拦截合集]百度地图, enable={baidumap_script}
 
 # 百度输入法 - r6.mo.baidu.com, res.mi.baidu.com, mime.baidu.com, mbd.baidu.com
-http-response ^https?:\/\/mime\.baidu\.com\/(imrobot\/v1\/pub\/relation\/get_robot_list|v5\/custom_page\/(layout|getdata)) script-path = https://raw.githubusercontent.com/Keywos/rule/master/script/baidu_input/js/index.js, requires-body = true, timeout = 10, tag = [广告拦截合集]百度输入法, enable={baiduinput_script}
+# 2026-12-12: retired unavailable Keywos script; existing Baidu Input Method static rewrites retained.
 
 # 薄荷 - api.boohee.com, bohe.sfo-tx-shanghai-01.saas.sensorsdata.cn, lego.boohee.com, status.boohee.com
 http-response ^https:\/\/api\.boohee\.com\/meta-interface\/v2\/index\? script-path = https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/bohe/bohe_ads.js, requires-body = true, tag = [广告拦截合集]薄荷, enable={boohee_script}
@@ -2450,7 +2450,7 @@ http-response ^https:\/\/saas-ad\.cloudpnr\.com\/huifuad-base-api\/api\/tactics\
 # 建行生活 - yunbusiness.ccb.com
 http-response ^https?:\/\/yunbusiness\.ccb\.com\/basic_service\/txCtrl\?txcode=A3341AB04 script-path = https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/ccblife.js, requires-body = true, tag = [广告拦截合集]建行生活, enable={ccblife_script}
 http-response ^https?:\/\/g\.alicdn\.com\/.*o2o-ad script-path = https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/alicdn.js, requires-body = true, tag = [广告拦截合集]建行生活, enable={ccblife_script}
-http-response ^https?:\/\/yunbusiness\.ccb\.com\/(basic_service|clp_service)\/txCtrl\?txcode=A3341AB0(3|5|8) script-path = https://loon.103516.xyz/Script/BlockAds/jhsh.js, requires-body = true, tag = [广告拦截合集]建行生活, enable={ccblife_script}
+http-response ^https?:\/\/yunbusiness\.ccb\.com\/(basic_service|clp_service)\/txCtrl\?txcode=A3341AB0(3|8)(?:&|$) script-path = https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/ccblife.js, requires-body = true, tag = [广告拦截合集]建行生活, enable={ccblife_script}
 
 # 京喜 - api.m.jd.com
 http-response ^https?:\/\/api\.m\.jd\.com\/api\?functionId=delivery_show script-path = https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/jingxiAd.js, requires-body = true, tag = [广告拦截合集]京喜, enable={jingxi_script}
