@@ -1,5 +1,5 @@
-#!name=百度网盘去广告
-#!desc=移除开屏广告、首页卡片广告、传输页面广告、各类弹窗，精简侧拉抽屉和我的页面。
+#!name=百度网盘去广告 · 界面精简
+#!desc=保留原去广告规则，精简首页 AI 快捷入口、游戏推荐、搜索推荐及金币推广气泡，不改会员信息。
 #!openUrl=https://apps.apple.com/app/id547166701
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!tag=去广告
@@ -8,7 +8,7 @@
 #!loon_version=3.2.4(787)
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/BaiduNetDisk.png
-#!date=2026-01-02 06:40:04
+#!date=2026-12-12
 
 [Rewrite]
 ^https:\/\/pan\.baidu\.com\/api\/getconfig\? reject-dict
@@ -24,7 +24,13 @@
 
 ^https:\/\/pan\.baidu\.com\/recommend\/query\/list\? reject-dict
 
-^https:\/\/pan\.baidu\.com\/feed\/kingkongdistrict\? response-body-json-jq '.data.data |= map(select(.type != "novel" and .type != "shortplay" and .type != "print" and .type != "job_hunt"))'
+# 2026-12-12 UI cleanup: filter display fields only, preserve membership APIs and balances.
+^https:\/\/pan\.baidu\.com\/act\/v2\/gamecenter\/recommend(?:\?|$) response-body-json-jq 'if (.data|type) == "object" and (.data.info|type) == "array" then .data.info = [] | .data.title = "" else . end'
+^https:\/\/pan\.baidu\.com\/act\/v2\/gamecenter\/gametaskinfo(?:\?|$) response-body-json-jq 'if (.data|type) == "object" and (.data.task_list|type) == "array" then .data.task_list = [] else . end'
+^https:\/\/pan\.baidu\.com\/recommend\/yunyiduo\/personal(?:\?|$) response-body-json-jq 'if (.data|type) == "object" and (.data.card_list|type) == "array" then .data.card_list = [] else . end'
+^https:\/\/pan\.baidu\.com\/recommend\/searchbox\/bottom(?:\?|$) response-body-json-jq 'if (.data|type) == "object" and (.data.list|type) == "array" then .data.list = [] else . end'
+^https:\/\/pan\.baidu\.com\/coins\/center\/notice(?:\?|$) response-body-json-jq 'if (.data|type) == "object" and (.data|has("show_count")) then .data |= (.show_count = 0 | .msg = "" | .default_title_msg_mypage = [] | .title_msg_v2 = [] | .redpacket_zero_msg_mypage = "" | .elf_img = "" | .elf_bg_img_mypage = {"dark_img":"","white_img":""} | .elf_bg_img_mypage_v2 = {"dark_img":"","white_img":""} | .coin_bubble_img = "" | .coin_bubble_img_mypage = "" | .energy_bubble_img = "" | .energy_bubble_img_mypage = "" | .red_bubble_img = "" | .red_bubble_img_mypage = "") else . end'
+^https:\/\/pan\.baidu\.com\/feed\/kingkongdistrict(?:\?|$) response-body-json-jq 'if (.data|type) == "object" and (.data.data|type) == "array" then .data.data |= map(select((.type | IN("novel","shortplay","print","job_hunt","ainote","net_search","star","game","ai") | not) and (.name | IN("听记","学习","笔记","明星星盘","全网搜","云一朵","AI助手","AI学习笔记","游戏","游戏中心") | not))) else . end'
  
 [MitM]
 hostname=pan.baidu.com
