@@ -1,1 +1,4 @@
-response if ${url} ~= /^https?:\/\/wrapper\.cyapi\.cn\/v1\/activity\?/i then response.body.mock_file("json", "https://raw.githubusercontent.com/Keywos/rule/main/mocks/caiyun.json", 200)
+{
+  "status": "ok",
+  "activities": []
+}
