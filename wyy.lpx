@@ -1,5 +1,5 @@
 #!name = 网易云音乐去广告
-#!desc = 自用版 2.0 · 过滤广告，支持明文 JSON 页面的导航与首页设置。需要复写、脚本与 MitM。请勿同时启用其他网易云专用插件。
+#!desc = 2.1 · 广告和弹窗按路径拦截。导航、首页和发现设置仅对明文 JSON 有效，二进制响应不支持。
 #!author = GUIEROOR
 #!tag = 去广告
 #!openUrl = https://apps.apple.com/app/id590338362
@@ -9,28 +9,36 @@
 
 # 参考 Yu9191、Keywos、RuCu6、可莉。图标来自 luestr/IconResource (App_icon/120px/NeteaseCloudMusic.png)。
 [Argument]
-FX = switch,false,tag=底栏 · 隐藏发现
-MY = switch,true,tag=底栏 · 隐藏漫游
-DT = switch,false,tag=底栏 · 隐藏笔记
-GZ = switch,false,tag=底栏 · 隐藏关注
-SOU = switch,false,tag=底栏 · 隐藏搜索
-SY_NAME = input,tag=底栏 · 首页改名,desc=留空保留原名
-WD_NAME = input,tag=底栏 · 我的改名,desc=留空保留原名
-MY_NAME = input,tag=底栏 · 漫游改名,desc=留空保留原名
-DT_NAME = input,tag=底栏 · 笔记改名,desc=留空保留原名
-FX_NAME = input,tag=底栏 · 发现改名,desc=留空保留原名
-AIXG = switch,false,tag=顶栏 · 显示 AI 写歌
-HDTAB = switch,false,tag=顶栏 · 显示活动
-hideBanner = switch,false,tag=发现 · 隐藏整个横幅区
-PRGG = switch,true,tag=首页 · 显示问候语
-PRDRD = switch,true,tag=首页 · 显示每日推荐
-PRSCVPT = switch,true,tag=首页 · 显示推荐歌单
-PRST = switch,true,tag=首页 · 显示最近常听
-HMPR = switch,true,tag=首页 · 显示音乐合伙人
-PRRR = switch,true,tag=首页 · 显示雷达歌单
-PRRK = switch,true,tag=首页 · 显示排行榜
-PRMST = switch,true,tag=首页 · 显示推荐专属歌单
-PRCN = switch,true,tag=首页 · 显示你的专属歌单
+promoDelivery = switch,true,tag=投放 · 单条与批量推荐,desc=若活动卡片缺失可关闭
+promoFloat = switch,true,tag=弹窗 · 浮层与流量包推荐,desc=保留流量包状态查询
+promoMine = switch,true,tag=我的 · 会员劝购与价格提示,desc=保留会员资料和订单
+promoScene = switch,true,tag=场景 · 通用展示与投放策略,desc=不拦截子路径中的播放器配置
+promoSlot = switch,false,tag=加强 · 拦截通用资源位,desc=可能隐藏正常入口，发现缺失请关闭
+promoSearch = switch,false,tag=搜索 · 隐藏默认推荐词,desc=保留手动搜索
+promoShare = switch,false,tag=分享 · 隐藏激励提示,desc=可能影响分享奖励提示
+
+FX = switch,false,tag=仅明文 · 底栏 · 隐藏发现
+MY = switch,true,tag=仅明文 · 底栏 · 隐藏漫游
+DT = switch,false,tag=仅明文 · 底栏 · 隐藏笔记
+GZ = switch,false,tag=仅明文 · 底栏 · 隐藏关注
+SOU = switch,false,tag=仅明文 · 底栏 · 隐藏搜索
+SY_NAME = input,tag=仅明文 · 底栏 · 首页改名,desc=留空保留原名
+WD_NAME = input,tag=仅明文 · 底栏 · 我的改名,desc=留空保留原名
+MY_NAME = input,tag=仅明文 · 底栏 · 漫游改名,desc=留空保留原名
+DT_NAME = input,tag=仅明文 · 底栏 · 笔记改名,desc=留空保留原名
+FX_NAME = input,tag=仅明文 · 底栏 · 发现改名,desc=留空保留原名
+AIXG = switch,false,tag=仅明文 · 顶栏 · 显示 AI 写歌
+HDTAB = switch,false,tag=仅明文 · 顶栏 · 显示活动
+hideBanner = switch,false,tag=仅明文 · 发现 · 隐藏整个横幅区
+PRGG = switch,true,tag=仅明文 · 首页 · 显示问候语
+PRDRD = switch,true,tag=仅明文 · 首页 · 显示每日推荐
+PRSCVPT = switch,true,tag=仅明文 · 首页 · 显示推荐歌单
+PRST = switch,true,tag=仅明文 · 首页 · 显示最近常听
+HMPR = switch,true,tag=仅明文 · 首页 · 显示音乐合伙人
+PRRR = switch,true,tag=仅明文 · 首页 · 显示雷达歌单
+PRRK = switch,true,tag=仅明文 · 首页 · 显示排行榜
+PRMST = switch,true,tag=仅明文 · 首页 · 显示推荐专属歌单
+PRCN = switch,true,tag=仅明文 · 首页 · 显示你的专属歌单
 
 [Rule]
 DOMAIN, iadmat.nosdn.127.net, REJECT
@@ -39,7 +47,14 @@ DOMAIN, iadmusicmat.music.126.net, REJECT
 DOMAIN, iadmusicmatvideo.music.126.net, REJECT
 
 [Rewrite]
-^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/e?api\/(?:(?:ocpc\/)?ad\/|resniche\/tspopup\/show(?:[/?]|$)|v1\/content\/exposure\/comment\/banner\/) reject-dict
+request if ${url} ~= /^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/e?api\/(?:(?:ocpc\/)?ad\/|resniche\/tspopup\/show\/?(?:\?|$)|v1\/content\/exposure\/comment\/banner\/)/i then reject_dict(200)
+request if ${promoDelivery} == true && ${url} ~= /^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/e?api\/(?:delivery\/(?:batch-)?deliver)\/?(?:\?|$)/i then reject_dict(200)
+request if ${promoFloat} == true && ${url} ~= /^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/e?api\/(?:event\/floating\/layer|sp\/flow\/popup\/query|vip-center-bff\/float\/data)\/?(?:\?|$)/i then reject_dict(200)
+request if ${promoMine} == true && ${url} ~= /^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/e?api\/(?:vipnewcenter\/app\/mypage\/persuade\/get|resniche\/mypage\/price)\/?(?:\?|$)/i then reject_dict(200)
+request if ${promoScene} == true && ${url} ~= /^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/e?api\/(?:link\/scene\/show\/resource|link\/position\/show\/strategy)\/?(?:\?|$)/i then reject_dict(200)
+request if ${promoSlot} == true && ${url} ~= /^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/e?api\/(?:link\/position\/show\/resource)\/?(?:\?|$)/i then reject_dict(200)
+request if ${promoSearch} == true && ${url} ~= /^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/e?api\/(?:search\/default\/keyword\/list)\/?(?:\?|$)/i then reject_dict(200)
+request if ${promoShare} == true && ${url} ~= /^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/e?api\/(?:share\/encourage\/config)\/?(?:\?|$)/i then reject_dict(200)
 
 [Script]
 response if ${url} ~= /^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/e?api\/(?:batch|v\d\/resource\/comment\/floor\/get|link\/home\/framework\/(?:top\/)?tab|homepage\/block\/page|link\/page\/(?:discovery|rcmd)\/resource\/show|link\/page\/rcmd\/block\/resource\/multi\/refresh|link\/position\/show\/resource)\/?(?:\?|$)/i then script("https://cdn.jsdelivr.net/gh/GUIEROOR/Myloon@main/scripts/wyy-v2.js", {${FX}, ${MY}, ${DT}, ${GZ}, ${SOU}, ${SY_NAME}, ${WD_NAME}, ${MY_NAME}, ${DT_NAME}, ${FX_NAME}, ${AIXG}, ${HDTAB}, ${hideBanner}, ${PRGG}, ${PRDRD}, ${PRSCVPT}, ${PRST}, ${HMPR}, ${PRRR}, ${PRRK}, ${PRMST}, ${PRCN}}) with requires_body=true, timeout=8, tag="网易云音乐 · 页面净化"
