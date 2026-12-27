@@ -1,12 +1,11 @@
-#!name = GitHub 429 · 资源更新兼容
-#!desc = 仅将 GitHub Raw 和 Gist 的请求语言改为 en-US。需要开启复写与 MitM。无法解除实际频率限制。
-#!author = 广告必须死 Tg 群（原版）
-#!date = 2026-12-28
-#!homepage = https://github.com/GUIEROOR/Myloon/blob/main/gitHub429.plugin
+#!name=github429
+#!desc=解决github更新资源429问题
+#!author=广告必须死 Tg群
+#!date=2025-04-29
 
-# 基于 2025-04-29 版改写。排除 github.com 主站和 API，不改变代理策略。
 [Rewrite]
-^https:\/\/(raw|gist)\.githubusercontent\.com\/ header-replace Accept-Language en-US
+^https:\/\/(raw|gist)\.githubusercontent\.com\/ header-replace Accept-Language en-us
+^https:\/\/github\.com\/ header-replace Accept-Language en-us
 
 [Mitm]
-hostname = raw.githubusercontent.com,gist.githubusercontent.com
+hostname = raw.githubusercontent.com,gist.githubusercontent.com,github.com
