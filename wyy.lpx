@@ -1,53 +1,36 @@
-#!name=网易云音乐去广告
-#!desc=过滤网易云音乐广告，自定义底部/顶部 Tab，伪 VIP
-#!openUrl=https://apps.apple.com/app/id590338362
-#!author=Yu9191[https://github.com/Yu9191]
-#!tag=去广告
-#!system=ios
-#!loon_version=3.2.4(787)
-#!homepage=https://github.com/Yu9191/NeteasemusicAd
-#!icon=https://raw.githubusercontent.com/Keywos/rule/main/tv/app/144px/Netease.png
-#!date=2026-04-30 15:05:00
+#!name = 网易云音乐去广告
+#!desc = 自用版 2.0 · 过滤广告，支持明文 JSON 页面的导航与首页设置。需要复写、脚本与 MitM。请勿同时启用其他网易云专用插件。
+#!author = GUIEROOR
+#!tag = 去广告
+#!openUrl = https://apps.apple.com/app/id590338362
+#!homepage = https://github.com/GUIEROOR/Myloon
+#!icon = https://cdn.jsdelivr.net/gh/GUIEROOR/Myloon@main/icons/wyy-v2.png
+#!date = 2026-12-28
 
+# 参考 Yu9191、Keywos、RuCu6、可莉。图标来自 luestr/IconResource (App_icon/120px/NeteaseCloudMusic.png)。
 [Argument]
-
-# ===== 底部 Tab (1=隐藏, 0=显示) =====
-FX = switch, false, true, tag=[底部 Tab] 隐藏发现, desc=
-MY = switch, true, false, tag=[底部 Tab] 隐藏漫游, desc=
-DT = switch, false, true, tag=[底部 Tab] 隐藏笔记, desc=
-GZ = switch, true, false, tag=[底部 Tab] 隐藏关注, desc=
-SOU = switch, true, false, tag=[底部 Tab] 隐藏搜索, desc=
-SY_NAME = input, "", tag=[底部 Tab] 首页自定义名称, desc=留空保持原名
-WD_NAME = input, "", tag=[底部 Tab] 我的自定义名称, desc=留空保持原名
-MY_NAME = input, "", tag=[底部 Tab] 漫游自定义名称, desc=留空保持原名
-DT_NAME = input, "", tag=[底部 Tab] 笔记自定义名称, desc=留空保持原名
-FX_NAME = input, "", tag=[底部 Tab] 发现自定义名称, desc=留空保持原名
-
-# ===== 顶部 Tab (默认全部隐藏，只保留音乐) =====
-AIXG = switch, false, true, tag=[顶部 Tab] 显示 AI 写歌, desc=
-HDTAB = switch, false, true, tag=[顶部 Tab] 显示活动 Tab, desc=
-
-# ===== 首页卡片 (开启=显示) =====
-PRGG = switch, false, true, tag=[首页] 问候语, desc=
-PRDRD = switch, false, true, tag=[首页] 每日推荐, desc=
-PRSCVPT = switch, false, true, tag=[首页] 推荐歌单, desc=
-PRST = switch, false, true, tag=[首页] 最近常听, desc=
-HMPR = switch, false, true, tag=[首页] 音乐合伙人, desc=
-PRRR = switch, true, false, tag=[首页] 雷达歌单, desc=
-PRRK = switch, false, true, tag=[首页] 排行榜, desc=
-PRMST = switch, false, true, tag=[首页] 推荐专属歌单, desc=
-PRCN = switch, true, false, tag=[首页] 你的专属歌单, desc=
-PRPRS = switch, true, false, tag=[首页] 私房推荐歌曲, desc=
-PRRSS = switch, true, false, tag=[首页] 红心相似歌曲, desc=
-
-# ===== 伪 VIP =====
-VipEnabled = switch, true, false, tag=[伪 VIP] 开启, desc=关闭后所有 VIP 接口透传原响应
-VipLevel = select, "7", "1", "2", "3", "4", "5", "6", tag=[伪 VIP] 等级, desc=默认 7 级（满级）
-GrowthValue = input, 99999, tag=[伪 VIP] 成长值, desc=默认 99999
-VipExpire = input, "2099-09-09", tag=[伪 VIP] 到期时间, desc=支持日期 (2099-09-09 / 2099/09/09 23:59:59) 或毫秒时间戳
-
-# ===== 调试 =====
-LogLevel = select, "info", "off", "error", "warn", "debug", "all", tag=[调试] 日志级别, desc=排错时切到 debug 可看到 Settings/handler 内部日志
+FX = switch,false,tag=底栏 · 隐藏发现
+MY = switch,true,tag=底栏 · 隐藏漫游
+DT = switch,false,tag=底栏 · 隐藏笔记
+GZ = switch,false,tag=底栏 · 隐藏关注
+SOU = switch,false,tag=底栏 · 隐藏搜索
+SY_NAME = input,tag=底栏 · 首页改名,desc=留空保留原名
+WD_NAME = input,tag=底栏 · 我的改名,desc=留空保留原名
+MY_NAME = input,tag=底栏 · 漫游改名,desc=留空保留原名
+DT_NAME = input,tag=底栏 · 笔记改名,desc=留空保留原名
+FX_NAME = input,tag=底栏 · 发现改名,desc=留空保留原名
+AIXG = switch,false,tag=顶栏 · 显示 AI 写歌
+HDTAB = switch,false,tag=顶栏 · 显示活动
+hideBanner = switch,false,tag=发现 · 隐藏整个横幅区
+PRGG = switch,true,tag=首页 · 显示问候语
+PRDRD = switch,true,tag=首页 · 显示每日推荐
+PRSCVPT = switch,true,tag=首页 · 显示推荐歌单
+PRST = switch,true,tag=首页 · 显示最近常听
+HMPR = switch,true,tag=首页 · 显示音乐合伙人
+PRRR = switch,true,tag=首页 · 显示雷达歌单
+PRRK = switch,true,tag=首页 · 显示排行榜
+PRMST = switch,true,tag=首页 · 显示推荐专属歌单
+PRCN = switch,true,tag=首页 · 显示你的专属歌单
 
 [Rule]
 DOMAIN, iadmat.nosdn.127.net, REJECT
@@ -55,26 +38,11 @@ DOMAIN, iadmatapk.nosdn.127.net, REJECT
 DOMAIN, iadmusicmat.music.126.net, REJECT
 DOMAIN, iadmusicmatvideo.music.126.net, REJECT
 
+[Rewrite]
+^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/e?api\/(?:(?:ocpc\/)?ad\/|resniche\/tspopup\/show(?:[/?]|$)|v1\/content\/exposure\/comment\/banner\/) reject-dict
+
 [Script]
-http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/(batch|v\d\/resource\/comment\/floor\/get) script-path=https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js, requires-body=true, binary-body-mode=true, timeout=20, tag=通用 (评论区/广告/红点), argument=LogLevel={LogLevel}
-
-http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/(music-vip-membership\/(client|front)\/vip\/info|vipnewcenter\/app\/resource\/newaccountpage|vip-center-bff\/(card\/entry\/list|float\/data|quality\/auth\/info)|v1\/user\/info) script-path=https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js, requires-body=true, binary-body-mode=true, timeout=20, tag=伪 VIP, argument=VipEnabled={VipEnabled}&VipLevel={VipLevel}&GrowthValue={GrowthValue}&VipExpire={VipExpire}&LogLevel={LogLevel}
-
-http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/sp\/flow\/(status\/v2|popup\/query) script-path=https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js, requires-body=true, binary-body-mode=true, timeout=20, tag=免流量包伪造+弹窗清空, argument=VipEnabled={VipEnabled}&VipExpire={VipExpire}&LogLevel={LogLevel}
-
-http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/link\/home\/framework\/tab script-path=https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js, requires-body=true, binary-body-mode=true, timeout=20, tag=底部 Tab, argument=FX={FX}&MY={MY}&DT={DT}&GZ={GZ}&SOU={SOU}&SY_NAME={SY_NAME}&WD_NAME={WD_NAME}&MY_NAME={MY_NAME}&DT_NAME={DT_NAME}&FX_NAME={FX_NAME}&LogLevel={LogLevel}
-
-http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/link\/home\/framework\/top\/tab script-path=https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js, requires-body=true, binary-body-mode=true, timeout=20, tag=顶部 Tab, argument=AIXG={AIXG}&HDTAB={HDTAB}&LogLevel={LogLevel}
-
-http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/vipactivity\/app\/cashier\/setting\/get script-path=https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js, requires-body=true, binary-body-mode=true, timeout=20, tag=收银台广告, argument=LogLevel={LogLevel}
-
-http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/(homepage\/block\/page|link\/page\/rcmd\/(resource\/show|block\/resource\/multi\/refresh)) script-path=https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js, requires-body=true, binary-body-mode=true, timeout=20, tag=首页推荐, argument=PRGG={PRGG}&PRDRD={PRDRD}&PRSCVPT={PRSCVPT}&PRST={PRST}&HMPR={HMPR}&PRRR={PRRR}&PRRK={PRRK}&PRMST={PRMST}&PRCN={PRCN}&PRPRS={PRPRS}&PRRSS={PRRSS}&LogLevel={LogLevel}
-
-http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/link\/page\/discovery\/resource\/show script-path=https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js, requires-body=true, binary-body-mode=true, timeout=20, tag=发现页, argument=LogLevel={LogLevel}
-
-http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/link\/position\/show\/resource script-path=https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js, requires-body=true, binary-body-mode=true, timeout=20, tag=我的页面广告, argument=LogLevel={LogLevel}
-
-http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/user\/follow\/users\/mixed\/get script-path=https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js, requires-body=true, binary-body-mode=true, timeout=20, tag=显示未关注你的人, argument=LogLevel={LogLevel}
+response if ${url} ~= /^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/e?api\/(?:batch|v\d\/resource\/comment\/floor\/get|link\/home\/framework\/(?:top\/)?tab|homepage\/block\/page|link\/page\/(?:discovery|rcmd)\/resource\/show|link\/page\/rcmd\/block\/resource\/multi\/refresh|link\/position\/show\/resource)\/?(?:\?|$)/i then script("https://cdn.jsdelivr.net/gh/GUIEROOR/Myloon@main/scripts/wyy-v2.js", {${FX}, ${MY}, ${DT}, ${GZ}, ${SOU}, ${SY_NAME}, ${WD_NAME}, ${MY_NAME}, ${DT_NAME}, ${FX_NAME}, ${AIXG}, ${HDTAB}, ${hideBanner}, ${PRGG}, ${PRDRD}, ${PRSCVPT}, ${PRST}, ${HMPR}, ${PRRR}, ${PRRK}, ${PRMST}, ${PRCN}}) with requires_body=true, timeout=8, tag="网易云音乐 · 页面净化"
 
 [MitM]
 hostname = ipv4.music.163.com, interface.music.163.com, interface*.music.163.com
