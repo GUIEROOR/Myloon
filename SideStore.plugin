@@ -1,0 +1,14 @@
+#!name = SideStore 本地回环
+#!desc = 仅将 10.7.0.1 的流量回送本机，供 SideStore 设备通信。需 Loon 支持 IP Rewrite。启用或停用后请重连 Loon。
+#!author = GUIEROOR
+#!tag = 工具
+#!icon = https://sidestore.io/apple-touch-icon.0a9d800f.png
+#!homepage = https://github.com/GUIEROOR/Myloon/blob/main/SideStore.plugin
+#!date = 2026-12-28
+
+# 若已有其他插件处理同一地址，只启用其中一个。
+[General]
+include-tun = 10.7.0.1/32
+
+[IP Rewrite]
+10.7.0.1 = reflect
