@@ -1,0 +1,67 @@
+#!name=高德地图
+#!desc=缺德地图有治了。
+#!author=RuCu6[https://github.com/RuCu6], kokoryh[https://github.com/kokoryh]
+#!icon=https://rucu6.pages.dev/Icons/app/amap.png
+#!date=2027-01-02 14:35
+#!loon_version=3.2.4(787)
+
+[Rule]
+# 移除广告下发请求
+AND, ((URL-REGEX, "^http:\/\/.+\/amdc\/mobileDispatch"), (USER-AGENT, "AMapiPhone*")), REJECT
+
+[Rewrite]
+# 此条可以屏蔽首次进入的天气动效图层 但是会导致足迹不显示地图数据
+#^https:\/\/mps\.amap\.com\/ws\/mps\/scene\? reject-dict
+
+# 导航详情页 - 路线规划、地点详情页、搜索详情页、导航结束页
+^https:\/\/m5\.amap\.com\/ws\/shield\/search\/new_hotword\? reject-dict
+^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/card-service-(?:car-end|route-plan) reject-dict
+^https:\/\/m5\.amap\.com\/ws\/shield\/search_business\/process\/marketingOperationStructured\? response-body-json-del data.commonMaterial data.tipsOperationLocation data.resourcePlacement
+^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/homepage\? response-body-json-del history_tags
+^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/tips_adv\? reject-dict
+^https:\/\/oss\.amap\.com\/ws\/banner\/lists\/\? reject-dict
+
+# 首页 - 推广卡片、红点角标、右上角动图、搜索框热词、左下角天气、消息横幅
+^https:\/\/ai\.amap\.com\/v1\/ai_rec\/ reject-dict
+^https:\/\/m5\.amap\.com\/ws\/aos\/main\/page\/product\/list\? reject-dict
+^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/(?:main-page-assets|main-page-location|ridewalk-end-fc|usr-profile-fc\/homeV2) reject-dict
+^https:\/\/m5\.amap\.com\/ws\/(?:mapapi\/hint_text\/offline_data|message\/notice\/list|shield\/search\/new_hotword) reject-dict
+^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend\? reject-dict
+^https:\/\/m5\.amap\.com\/ws\/valueadded\/weather\/v2\? reject-dict
+^https:\/\/sns\.amap\.com\/ws\/msgbox\/pull_mp\? reject-dict
+
+# 打车页 - 红点角标、弹窗、天气图标、推广卡片
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:order\/car\/(?:feedback\/get_card_questions|feedback\/viptips|king_toolbox_car_bubble|remark\/satisfactionConf|rights_information)|tips\/onscene_visual_optimization) reject-dict
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:pay\/web\/paySuccess\/info\/request|transportation\/diversion\/resource\/driving) reject-dict
+^https:\/\/m5-zb\.amap\.com\/ws\/sharedtrip\/taxi\/order_detail_car_tips\? response-body-json-del data.carTips.data.popupInfo
+
+# 2027-01-02 自用纯净补充（基于实测 HAR，保留原有功能）
+# AI语音推荐 - 仅过滤 guide_query 问题和引导文案，保留其他语音结果
+^https:\/\/m5\.amap\.com\/ws\/search\/voice\/guide_query_v2(?:\?|$) response-body-json-jq 'if type != "object" then . elif (.result|type) != "array" then . elif ((any(.result[]; if type == "object" then .query_type == "guide_query" else false end) or has("ai_chat_title") or has("ai_chat_desc"))|not) then . else .result |= map(select(if type == "object" then .query_type != "guide_query" else true end)) | (.result|length) as $remaining | with_entries(if (.value|type) == "string" and ((.key == "ai_chat_title" or .key == "ai_chat_desc") or ($remaining == 0 and (.key == "title" or .key == "sub_title"))) then .value = "" else . end) end'
+# 清空语音助手主动提示词，保留其他配置和语音导航
+^https:\/\/m5\.amap\.com\/ws\/shield\/search\/voice_guide_query\/(?:\?|$) response-body-json-jq 'if (try (.data.guide.dm_tips|type) catch "") == "array" then .data.guide.dm_tips = [] else . end'
+# 商城入口营销提示 - 保留原响应状态，仅清空成功响应的营销数据
+^https:\/\/m5\.amap\.com\/ws\/user\/shopping_mall\/entrance\/tips(?:\?|$) response-body-json-jq 'if type != "object" then . elif (.code == 1 or .code == "1") and (.result == true or .result == "true") and has("data") then .data = null else . end'
+# 首页独立推广资源 - 不触及地图资源和首页导航配置
+^https:\/\/m5\.amap\.com\/ws\/promote\/main-page\/assets(?:\?|$) response-body-json-jq 'if type != "object" then . elif .success == true and (.data|type) == "object" then .data = {} else . end'
+# 打车页 - 仅移除体验卡邀请弹窗，保留订单、客服、价格及协议
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/display\/themeInfo(?:\?|$) response-body-json-jq 'if type != "object" then . elif .result == true and (try (.data.experienceCardInvitePopup|type) catch "") == "object" then del(.data.experienceCardInvitePopup) else . end'
+
+[Script]
+http-response ^https:\/\/m5\.amap\.com\/ws\/aos\/perception\/publicTravel\/beforeNavi\? script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除路线规划推广
+http-response ^https:\/\/m5\.amap\.com\/ws\/bus\/plan\/integrate\? script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除路线规划、导航结束页推广
+http-response ^https:\/\/m5\.amap\.com\/ws\/c3frontend\/(?:af-(?:hotel|launch)\/page\/main|af-nearby\/nearby) script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除导航详情页底部酒店、处理附近页
+http-response ^https:\/\/m5\.amap\.com\/ws\/perception\/drive\/(?:routeInfo|routePlan) script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除路线规划推广
+http-response ^https:\/\/m5\.amap\.com\/ws\/shield\/search_bff\/hotword\? script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除搜索栏推广
+http-response ^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/(?:mps|search\/sp|sug|tips_operation_location) script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除搜索详情页推广
+http-response ^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/(?:card-service-plan-home|main-page) script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除首页推广
+http-response ^https:\/\/m5\.amap\.com\/ws\/shield\/frogserver\/aocs\/updatable\/1\? script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除首页推广
+http-response ^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3\? script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除我的页面推广
+http-response ^https:\/\/m5\.amap\.com\/ws\/shield\/search\/nearbyrec_smart\? script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除附近页推广
+http-response ^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen\? script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除开屏广告
+http-response ^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:car\/order\/content_info|order_web\/friendly_information) script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除打车页推广卡片、弹窗
+http-response ^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource(\/home)?\? script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除打车页红点角标、天气图标
+http-response ^https:\/\/(?:info|m5)\.amap\.com\/ws\/shield\/search\/(?:common\/coupon\/info|poi\/detail) script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除导航详情页推广
+
+[MITM]
+hostname=*.amap.com
