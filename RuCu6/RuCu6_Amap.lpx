@@ -47,6 +47,9 @@ AND, ((URL-REGEX, "^http:\/\/.+\/amdc\/mobileDispatch"), (USER-AGENT, "AMapiPhon
 # 打车页 - 仅移除体验卡邀请弹窗，保留订单、客服、价格及协议
 ^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/display\/themeInfo(?:\?|$) response-body-json-jq 'if type != "object" then . elif .result == true and (try (.data.experienceCardInvitePopup|type) catch "") == "object" then del(.data.experienceCardInvitePopup) else . end'
 
+# 2027-01-02 第二轮：仅清除 AI 附近内容流，保留其他搜索与地点结果
+^https:\/\/m5\.amap\.com\/ws\/shield\/search_business\/ai\/content(?:\?|$) response-body-json-jq 'if type != "object" then . elif .success != true then . elif (try (.data.aiQsNearbyContentRecommend.data|type) catch "") != "object" then . elif .data.aiQsNearbyContentRecommend.data.biz != "Rec.NearbyRec.Omni.List" then . elif (.data.aiQsNearbyContentRecommend.data.items|type) != "array" then . elif (any(.data.aiQsNearbyContentRecommend.data.items[]; if type == "object" then .type == "CONTENT" else false end)|not) then . else .data.aiQsNearbyContentRecommend.data |= (.items |= map(select(if type == "object" then .type != "CONTENT" else true end)) | if (.items|length) == 0 then (if has("total") and (.total|type) == "number" then .total = 0 else . end) | (if has("hasMore") and (.hasMore|type) == "number" then .hasMore = 0 else . end) else . end) end'
+
 [Script]
 http-response ^https:\/\/m5\.amap\.com\/ws\/aos\/perception\/publicTravel\/beforeNavi\? script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除路线规划推广
 http-response ^https:\/\/m5\.amap\.com\/ws\/bus\/plan\/integrate\? script-path=https://rucu6.pages.dev/Scripts/amap.js, requires-body=true, tag=移除路线规划、导航结束页推广
